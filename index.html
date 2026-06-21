@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dishly — cook with what you've got</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2320342A'/%3E%3Cpath d='M19 16v15a5 5 0 0 0 5 5v12' stroke='%23F5EFE2' stroke-width='3.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M19 16v9M24 16v9M29 16v9' stroke='%23F5EFE2' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M42 16c-4 0-6 3.4-6 8.5S38 33 42 33v15' stroke='%23E0A12E' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -26,7 +27,12 @@
 
   /* ---------- top bar ---------- */
   .bar{display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink);margin-bottom:30px;flex-wrap:wrap}
-  .brand{display:flex;align-items:baseline;gap:10px;line-height:1}
+  .brand{display:flex;align-items:center;gap:10px;line-height:1}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);flex-shrink:0}
+  .brand .mark path{stroke:var(--paper)}
+  .brand .mark path.tine{stroke:var(--paper)}
+  .brand .mark path.spoon{stroke:var(--marigold)}
+  .brand .word{display:flex;align-items:baseline;gap:10px}
   .brand b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
   .brand .tag{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.14em}
   .bar-right{margin-left:auto;display:flex;align-items:center;gap:18px}
@@ -100,6 +106,18 @@
   .quick button:hover{border-color:var(--ink);border-style:solid;color:var(--ink);background:var(--paper)}
   .divider{height:1px;background:var(--line);margin:4px 0 22px}
 
+  /* ---------- snap tab ---------- */
+  .snap-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--paper);padding:38px 22px;transition:all .15s}
+  .snap-drop:hover{border-color:var(--marigold-deep);background:var(--paper-2)}
+  .snap-drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .snap-drop-icon{font-size:30px;line-height:1}
+  .snap-drop-text b{font-family:"Bricolage Grotesque",sans-serif;font-size:15.5px;color:var(--ink)}
+  .snap-drop-text span{display:block;font-size:13px;color:var(--ink-soft);margin-top:3px}
+  .snap-preview{width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin-top:18px;box-shadow:var(--shadow)}
+  .spinner{display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--marigold-deep);border-radius:50%;animation:spin .7s linear infinite;margin-right:7px;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+
   /* ---------- ticket ---------- */
   #stage{margin-top:34px}
   .ticket{position:relative;max-width:460px;margin:0 auto;background:var(--ticket);font-family:"JetBrains Mono",monospace;color:var(--ink);box-shadow:var(--shadow);padding:30px 28px 26px}
@@ -141,36 +159,29 @@
 <div class="wrap">
 
   <header class="bar">
-    <div class="brand"><b>Dishly</b><span class="tag">pantry → plate</span></div>
-    <div class="bar-right" id="barRight"></div>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="none"/>
+        <path class="tine" d="M19 16v15a5 5 0 0 0 5 5v12M19 16v9M24 16v9M29 16v9" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path class="spoon" d="M42 16c-4 0-6 3.4-6 8.5S38 33 42 33v15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="word"><b>Dishly</b><span class="tag">pantry → plate</span></div>
+    </div>
   </header>
 
-  <nav class="tabs hide" id="tabs">
+  <div class="hero">
+    <h1>Tell me your craving.<br><em>I'll cook to spec.</em></h1>
+    <p>Pick a flavour and a meal, add what's in your kitchen (or snap a photo of your fridge), and Dishly prints a recipe with exact measurements and temperatures — no guessing "low heat."</p>
+  </div>
+
+  <nav class="tabs" id="tabs">
     <button class="tab on" id="tabCook">Cook</button>
+    <button class="tab" id="tabSnap">Snap</button>
     <button class="tab" id="tabHistory">History</button>
   </nav>
 
-  <!-- ============ AUTH GATE ============ -->
-  <section id="authView">
-    <div class="hero">
-      <h1>Tell me your craving.<br><em>I'll cook to spec.</em></h1>
-      <p>Pick a flavour and a meal, add what's in your kitchen, and Dishly prints a recipe with exact measurements and temperatures — no guessing "low heat." Make an account to start; you get <b>3 cooks a week</b>.</p>
-    </div>
-
-    <div class="card" style="max-width:440px">
-      <h2 id="authTitle">Create your account</h2>
-      <p class="sub" id="authSub">Pick a name and a password. That's it.</p>
-      <div class="field"><label for="u">Cook name</label><input id="u" type="text" autocomplete="username" placeholder="e.g. midnight_snacker" /></div>
-      <div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
-      <button class="btn accent" id="primaryBtn">Create account &amp; start cooking</button>
-      <div class="msg" id="authMsg"></div>
-      <div class="switch" id="switchRow">Already have an account? <button id="switchBtn">Sign in</button></div>
-      <p class="disclaimer">Heads up: accounts and your weekly cook count live in <b>this browser only</b> (no server). Clearing site data resets everything. Don't reuse a real password — this is a demo-grade login.</p>
-    </div>
-  </section>
-
   <!-- ============ APP ============ -->
-  <section id="appView" class="hide">
+  <section id="appView">
     <div class="card">
       <div class="chooser">
         <div class="label">What are you craving?</div>
@@ -201,6 +212,36 @@
     </div>
   </section>
 
+  <!-- ============ SNAP ============ -->
+  <section id="snapView" class="hide">
+    <div class="card">
+      <h2>Snap your pantry or fridge</h2>
+      <p class="sub">Take or upload a photo and Dishly will try to spot ingredients in it, right in your browser — nothing is uploaded anywhere.</p>
+
+      <label class="snap-drop" id="snapDrop">
+        <input type="file" id="snapInput" accept="image/*" capture="environment" />
+        <div class="snap-drop-icon">📷</div>
+        <div class="snap-drop-text"><b>Tap to take or choose a photo</b><span>of your open fridge or pantry shelf</span></div>
+      </label>
+
+      <img id="snapPreview" class="snap-preview hide" alt="Your uploaded photo" />
+      <div class="msg" id="snapStatus"></div>
+
+      <div id="snapResults" class="hide">
+        <div class="pantry-head" style="margin-top:18px">
+          <h3>What Dishly spotted</h3>
+          <span class="hint">tap to include or leave out</span>
+        </div>
+        <div class="pills" id="snapChips"></div>
+        <p class="disclaimer" style="margin-top:16px">
+          Heads up: this runs a small on-device vision model with a limited vocabulary (mostly fruit, veg and a few prepared foods) — it won't catch everything in the photo, especially boxed, bagged or raw items like eggs, milk or raw meat. Add anything it missed below before sending it to Cook.
+        </p>
+        <div class="chip-input" id="snapManualBox" style="margin-top:10px"><input id="snapManualInput" type="text" placeholder="add anything it missed…" autocomplete="off" /></div>
+        <button class="btn accent" id="snapUseBtn" style="margin-top:16px">Send to Cook tab</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ HISTORY ============ -->
   <section id="historyView" class="hide">
     <div class="card">
@@ -215,38 +256,11 @@
 
 <script>
 /* ============================================================
-   Dishly — local accounts + filtered, fully-measured cookbook
+   Dishly — no sign-in, no limits, filtered fully-measured cookbook
    ============================================================ */
-const DB = {
-  accounts(){ try{return JSON.parse(localStorage.getItem('dishly_accounts')||'{}')}catch(e){return {}} },
-  saveAccounts(a){ localStorage.setItem('dishly_accounts', JSON.stringify(a)); },
-  session(){ return localStorage.getItem('dishly_session'); },
-  setSession(u){ u ? localStorage.setItem('dishly_session',u) : localStorage.removeItem('dishly_session'); }
-};
-
-async function hash(str){
-  try{
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str+'::dishly-salt'));
-    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  }catch(e){
-    let h=0; const s=str+'::dishly-salt';
-    for(let i=0;i<s.length;i++){ h=(h<<5)-h+s.charCodeAt(i); h|=0; }
-    return 'fb'+(h>>>0).toString(16);
-  }
-}
-
-const LIMIT = 3, WINDOW = 7*24*60*60*1000;
-function remainingFor(acct){
-  const now=Date.now();
-  return Math.max(0, LIMIT - (acct.uses||[]).filter(t=>now-t<WINDOW).length);
-}
-function nextResetText(acct){
-  const now=Date.now();
-  const recent=(acct.uses||[]).filter(t=>now-t<WINDOW).sort((a,b)=>a-b);
-  if(recent.length<LIMIT) return null;
-  const days=Math.ceil((recent[0]+WINDOW-now)/(24*60*60*1000));
-  return days<=1?'in about a day':'in '+days+' days';
-}
+const HIST_KEY='dishly_history';
+function getHistory(){ try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){return []} }
+function saveHistory(h){ localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-60))); }
 
 /* =========================================================
    COOKBOOK — every ingredient has an amount; every step has
@@ -480,36 +494,12 @@ function bindAlts(){
 }
 
 /* =========================================================
-   AUTH FLOW
+   SHARED UI HELPER
    ========================================================= */
-let mode='create';
-function setMode(m){
-  mode=m;
-  $('authTitle').textContent=m==='create'?'Create your account':'Welcome back';
-  $('authSub').textContent  =m==='create'?"Pick a name and a password. That's it.":'Sign in to see your cooks for the week.';
-  $('primaryBtn').textContent=m==='create'?'Create account & start cooking':'Sign in';
-  $('switchRow').innerHTML  =m==='create'?`Already have an account? <button id="switchBtn">Sign in</button>`:`New here? <button id="switchBtn">Create an account</button>`;
-  $('switchBtn').onclick=()=>setMode(m==='create'?'signin':'create');
-  showMsg('authMsg','');
+function showMsg(id,html,kind){
+  const el=$(id);el.className='msg'+(kind?(' '+kind):'');el.innerHTML=html||'';
+  if(!html) el.style.display='none';
 }
-function showMsg(id,text,kind){
-  const el=$(id);el.className='msg'+(kind?(' '+kind):'');el.textContent=text||'';
-  if(!text) el.style.display='none';
-}
-$('primaryBtn').onclick=async()=>{
-  const u=$('u').value.trim(),p=$('p').value;
-  if(u.length<2) return showMsg('authMsg','Give your cook name at least 2 characters.','err');
-  if(p.length<4) return showMsg('authMsg','Use a password of at least 4 characters.','err');
-  const accts=DB.accounts(),h=await hash(p);
-  if(mode==='create'){
-    if(accts[u]) return showMsg('authMsg','That name is taken in this browser. Try signing in.','err');
-    accts[u]={pass:h,uses:[]};DB.saveAccounts(accts);DB.setSession(u);enterApp();
-  }else{
-    if(!accts[u]||accts[u].pass!==h) return showMsg('authMsg',"Name or password doesn't match.",'err');
-    DB.setSession(u);enterApp();
-  }
-};
-setMode('create');
 
 /* =========================================================
    APP FLOW
@@ -562,56 +552,35 @@ $('ingInput')?.addEventListener('keydown',e=>{
   else if(e.key==='Backspace'&&!$('ingInput').value&&pantry.length){pantry.pop();renderChips();}
 });
 
-function refreshStamps(){
-  const accts=DB.accounts(),u=DB.session(),acct=accts[u],left=remainingFor(acct);
-  const stamps=Array.from({length:LIMIT},(_,i)=>`<span class="stamp ${i<left?'':'spent'}"></span>`).join('');
-  $('barRight').innerHTML=`<div class="stamps"><span class="lbl">cooks left</span>${stamps}</div><span class="who">chef <b>${u}</b></span><button class="link-btn" id="logoutBtn">sign out</button>`;
-  $('logoutBtn').onclick=()=>{DB.setSession(null);location.reload();};
-  const btn=$('cookBtn');
-  if(left<=0){
-    btn.disabled=true;const when=nextResetText(acct)||'soon';
-    btn.textContent=`Out of cooks — more free ${when}`;
-    showMsg('appMsg',`You've used all ${LIMIT} cooks this week. Your next one frees up ${when}.`,'note');
-  }else{
-    btn.disabled=false;btn.textContent='Fire the order — cook me something';showMsg('appMsg','');
-  }
-  return left;
-}
-
 $('cookBtn').onclick=()=>{
   if($('ingInput').value.trim()) addIng($('ingInput').value);
   if(!pantry.length) return showMsg('appMsg','Add at least one ingredient first.','err');
-  const accts=DB.accounts(),u=DB.session(),acct=accts[u];
-  if(remainingFor(acct)<=0){refreshStamps();return;}
   const result=matchRecipes(pantry,selFlav,selMeal);
-  if(!result.list.length){ renderResult(result); return; } // no match → no cook spent
-  acct.uses=(acct.uses||[]).filter(t=>Date.now()-t<WINDOW);
-  acct.uses.push(Date.now());
-  acct.history=(acct.history||[]);
-  acct.history.push({name:result.list[0].r.n,ts:Date.now()});
-  if(acct.history.length>60) acct.history=acct.history.slice(-60);
-  DB.saveAccounts(accts);
   renderResult(result);
-  refreshStamps();updateHistCount();
+  if(result.list.length){
+    const hist=getHistory();
+    hist.push({name:result.list[0].r.n,ts:Date.now()});
+    saveHistory(hist);
+    updateHistCount();
+  }
   document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'});
 };
 
 function showTab(which){
-  const cook=which==='cook';
-  $('appView').classList.toggle('hide',!cook);
-  $('historyView').classList.toggle('hide',cook);
-  $('tabCook').classList.toggle('on',cook);
-  $('tabHistory').classList.toggle('on',!cook);
-  if(!cook) renderHistory();
+  $('appView').classList.toggle('hide',which!=='cook');
+  $('snapView').classList.toggle('hide',which!=='snap');
+  $('historyView').classList.toggle('hide',which!=='history');
+  $('tabCook').classList.toggle('on',which==='cook');
+  $('tabSnap').classList.toggle('on',which==='snap');
+  $('tabHistory').classList.toggle('on',which==='history');
+  if(which==='history') renderHistory();
 }
 function updateHistCount(){
-  const acct=DB.accounts()[DB.session()];
-  const n=((acct&&acct.history)||[]).length;
+  const n=getHistory().length;
   $('tabHistory').textContent=n?`History (${n})`:'History';
 }
 function renderHistory(){
-  const acct=DB.accounts()[DB.session()];
-  const hist=(acct&&acct.history)||[];
+  const hist=getHistory();
   const wrap=$('histList');
   if(!hist.length){
     wrap.innerHTML=`<div class="empty"><div class="big">No recipes yet.</div>Cook something and it'll be saved here so you can come back to it any time.</div>`;
@@ -625,21 +594,118 @@ function renderHistory(){
     return `<div class="hist-entry"><div class="hist-date">cooked ${when}</div>${ticketHTML({r,keyMiss:[]},false)}</div>`;
   }).join('');
 }
-function enterApp(){
-  $('authView').classList.add('hide');
-  $('tabs').classList.remove('hide');
-  buildPills();buildQuick();renderChips();refreshStamps();updateHistCount();
+function initApp(){
+  buildPills();buildQuick();renderChips();updateHistCount();
   $('tabCook').onclick=()=>showTab('cook');
+  $('tabSnap').onclick=()=>showTab('snap');
   $('tabHistory').onclick=()=>showTab('history');
   $('clearHist').onclick=()=>{
     if(!confirm('Clear your whole recipe history? This cannot be undone.')) return;
-    const accts=DB.accounts(),u=DB.session();
-    if(accts[u]){accts[u].history=[];DB.saveAccounts(accts);}
+    saveHistory([]);
     renderHistory();updateHistCount();
   };
+  initSnapTab();
   showTab('cook');
 }
-(function boot(){const u=DB.session(),accts=DB.accounts();if(u&&accts[u]) enterApp();})();
+initApp();
+
+/* =========================================================
+   SNAP TAB — on-device photo → ingredient detection
+   Uses TensorFlow.js + the COCO-SSD object detector, loaded
+   lazily from a CDN the first time the tab is used. Everything
+   runs locally in the browser; no photo is ever uploaded.
+   ========================================================= */
+const FOOD_LABELS={banana:'banana',apple:'apple',orange:'orange',broccoli:'broccoli',carrot:'carrot','hot dog':'hot dog',pizza:'pizza',donut:'donut',cake:'cake',sandwich:'sandwich'};
+let cocoModel=null, snapDetected=[];
+
+function loadScriptOnce(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector(`script[src="${src}"]`)) return res();
+    const s=document.createElement('script');
+    s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('failed to load '+src));
+    document.head.appendChild(s);
+  });
+}
+async function ensureModel(){
+  if(cocoModel) return cocoModel;
+  if(!window.tf) await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+  if(!window.cocoSsd) await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+  cocoModel=await cocoSsd.load();
+  return cocoModel;
+}
+function fileToImage(file){
+  return new Promise((res,rej)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>res(img);
+      img.onerror=()=>rej(new Error('could not read that image'));
+      img.src=reader.result;
+    };
+    reader.onerror=()=>rej(new Error('could not read that file'));
+    reader.readAsDataURL(file);
+  });
+}
+function renderSnapChips(){
+  const wrap=$('snapChips');wrap.innerHTML='';
+  snapDetected.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.className='pill'+(d.selected?' on':'');
+    b.textContent=(d.selected?'✓ ':'')+cap(d.label);
+    b.onclick=()=>{d.selected=!d.selected;renderSnapChips();};
+    wrap.appendChild(b);
+  });
+}
+async function handleSnapFile(file){
+  if(!file) return;
+  $('snapPreview').src=URL.createObjectURL(file);
+  $('snapPreview').classList.remove('hide');
+  $('snapResults').classList.add('hide');
+  showMsg('snapStatus','<span class="spinner"></span>Loading the on-device vision model — first run takes a few seconds…','note');
+  try{
+    const model=await ensureModel();
+    showMsg('snapStatus','<span class="spinner"></span>Looking for ingredients…','note');
+    const img=await fileToImage(file);
+    const preds=await model.detect(img);
+    const found=new Map();
+    preds.forEach(p=>{
+      const label=FOOD_LABELS[p.class];
+      if(label && p.score>0.45) found.set(label,true);
+    });
+    snapDetected=Array.from(found.keys()).map(label=>({label,selected:true}));
+    if(snapDetected.length){
+      showMsg('snapStatus',`Spotted ${snapDetected.length} possible ingredient${snapDetected.length>1?'s':''}. Review them below.`,'note');
+    }else{
+      showMsg('snapStatus','Nothing recognisable in this photo — that\'s normal for boxed or raw items. Add ingredients by hand below.','note');
+    }
+    renderSnapChips();
+    $('snapResults').classList.remove('hide');
+  }catch(err){
+    showMsg('snapStatus','Could not run the detector — check your connection and try again.','err');
+  }
+}
+function initSnapTab(){
+  const input=$('snapInput');
+  $('snapDrop').addEventListener('click',e=>{ if(e.target!==input) input.click(); });
+  input.addEventListener('change',()=>handleSnapFile(input.files && input.files[0]));
+  $('snapManualInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===','){
+      e.preventDefault();
+      const v=$('snapManualInput').value.trim().toLowerCase();
+      if(v && !snapDetected.some(d=>d.label===v)){
+        snapDetected.push({label:v,selected:true});
+        renderSnapChips();
+      }
+      $('snapManualInput').value='';
+    }
+  });
+  $('snapUseBtn').onclick=()=>{
+    const chosen=snapDetected.filter(d=>d.selected).map(d=>d.label);
+    chosen.forEach(addIng);
+    showTab('cook');
+    showMsg('appMsg', chosen.length?`Added ${chosen.length} ingredient${chosen.length>1?'s':''} from your photo — check the list, then fire the order.`:'No ingredients were selected — add some by hand.', 'note');
+  };
+}
 </script>
 </body>
 </html>
